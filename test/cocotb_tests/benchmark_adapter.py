@@ -32,6 +32,10 @@ class Adapter:
     def drive(self, pin, value):
         self.bus.drive[(pin, "benchmark")] = value
 
+    def drive_input(self, pin, value):
+        self.drive(pin, value)
+        self.port.link.apply()
+
     def level(self, pin):
         return self.bus.level(pin)
 
