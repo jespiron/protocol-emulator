@@ -1,4 +1,6 @@
 """CPU benchmark access exclusively through Tiny Tapeout pins."""
+import hashlib
+
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
 from cocotb_tests.benchmark_programs import uart, spi, combined
 
@@ -55,6 +57,8 @@ class Adapter:
             program = combined(self.spec.bit_cycles, self.spec.spi_half_cycles, self.spec.transaction_bytes, tuned=tuned)
         if len(program) > 1024:
             raise ValueError("firmware exceeds physical instruction SRAM")
+        self.configuration_metadata = dict(firmware_sha256=hashlib.sha256(bytes(program)).hexdigest(),
+                                           firmware_bytes=len(program))
         for op in (1, 2, 3):
             await self.command(op, 0)
         for byte in program:
