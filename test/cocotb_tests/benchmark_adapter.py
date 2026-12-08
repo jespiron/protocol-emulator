@@ -19,6 +19,10 @@ class Adapter:
     def drive(self, pin, value):
         self.inputs[pin] = value
 
+    def drive_input(self, pin, value):
+        self.drive(pin, value)
+        self.dut.uio_in.value = sum(self.level(p) << p for p in range(8))
+
     def level(self, pin):
         return ((int(self.dut.uio_out.value) >> pin) & 1) if (int(self.dut.uio_oe.value) >> pin) & 1 else self.inputs.get(pin, 1)
 
