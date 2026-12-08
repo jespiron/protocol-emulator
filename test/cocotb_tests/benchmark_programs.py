@@ -13,8 +13,8 @@ def install(words, lane):
 
 def uart(bit_cycles, *, tuned=False):
     """Two autonomous lanes: continuous TX, start-detecting RX."""
-    if not 16 <= bit_cycles <= 256:
-        raise ValueError("UART firmware supports 16..256 clocks per bit")
+    if not 8 <= bit_cycles <= 256:
+        raise ValueError("UART firmware supports 8..256 clocks per bit")
     tx = [
         action_word(0xB, 8),  # pull a payload byte, stall only while idle
         action_gpio(pin=0, out=0, oe=1),
