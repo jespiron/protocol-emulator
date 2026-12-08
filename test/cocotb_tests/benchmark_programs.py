@@ -14,7 +14,7 @@ def install(words, lane):
 def uart(bit_cycles, *, tuned=False):
     """Two autonomous lanes: continuous TX, start-detecting RX."""
     if not 8 <= bit_cycles <= 256:
-        raise ValueError("UART firmware supports 8..256 clocks per bit")
+        raise NotImplementedError("UART firmware supports 8..256 clocks per bit")
     tx = [
         action_word(0xB, 8),  # pull a payload byte, stall only while idle
         action_gpio(pin=0, out=0, oe=1),
@@ -50,7 +50,7 @@ def uart(bit_cycles, *, tuned=False):
 def spi(half_cycles, transaction_bytes=256, *, tuned=False):
     """Stream one payload in/out per byte; CPU owns transaction boundaries."""
     if not 1 <= half_cycles <= 255 or not 1 <= transaction_bytes <= 256:
-        raise ValueError("SPI firmware supports half=1..255 and transactions of 1..256 bytes")
+        raise NotImplementedError("SPI firmware supports half=1..255 and transactions of 1..256 bytes")
     words = [
         action_count_load(8),
         action_shift(pin=2, msb_first=True, stream=True) |

@@ -56,7 +56,7 @@ class Adapter:
         if self.spec.workload == "combined":
             program = combined(self.spec.bit_cycles, self.spec.spi_half_cycles, self.spec.transaction_bytes, tuned=tuned)
         if len(program) > 1024:
-            raise ValueError("firmware exceeds physical instruction SRAM")
+            raise NotImplementedError("firmware exceeds physical instruction SRAM")
         self.configuration_metadata = dict(firmware_sha256=hashlib.sha256(bytes(program)).hexdigest(),
                                            firmware_bytes=len(program))
         for op in (1, 2, 3):
