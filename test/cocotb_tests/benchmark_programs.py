@@ -84,8 +84,8 @@ def combined(bit_cycles, half_cycles, transaction_bytes=256, *, tuned=False):
     from cocotb_tests.reference.programs import (
         TX_LOAD, shift_out, action_push_result, reg_set, reg_alu, ALU_ADD, djnz,
     )
-    if bit_cycles < 64 or half_cycles * 16 + 100 > bit_cycles * 10:
-        raise NotImplementedError("combined reference firmware needs UART bits >=64 cycles and SPI to finish within a UART frame")
+    if bit_cycles < 32 or half_cycles * 16 + 100 > bit_cycles * 10:
+        raise NotImplementedError("combined reference firmware needs UART bits >=32 cycles and SPI to finish within a UART frame")
     rx = [action_word(2, 5), action_word(6, (3 << 8) | 0),
           action_delay(3 * bit_cycles // 2 - 6), action_count_load(8),
           action_shift(pin=5, shift_in=True), action_delay(bit_cycles - 3),
