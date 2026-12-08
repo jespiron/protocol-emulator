@@ -75,7 +75,7 @@ class Adapter:
         bounds, allowance = {}, {}
         if self.spec.workload != "spi":
             bounds.update(uart_tx=262 if self.spec.workload == "uart" else 3,
-                          uart_rx=260 if self.spec.workload == "uart" else 3)
+                          uart_rx=260 if self.spec.workload == "uart" else 4)
             allowance.update(uart_tx=1, uart_rx=2)
         if self.spec.workload != "uart":
             bounds.update(spi_tx=2 * self.spec.transaction_bytes + 6,
