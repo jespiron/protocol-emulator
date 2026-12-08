@@ -115,5 +115,10 @@ def combined(bit_cycles, half_cycles, transaction_bytes=256, *, tuned=False):
     program += [wait_region()]
     program += action_push_result(high=True, lane=1) + action_push_result(lane=0)
     program += djnz(0, byte_loop)
-    program += [gpio_write(0, 1)] + wait(4 * (half_cycles + 4)) + jump(transaction)
+    program += [gpio_write(0, 1)]
+    # At H<=8, loop setup alone provides the required 32-clock CS gap.
+    # Keep the conservative wait for larger requested half-periods.
+    if not tuned or half_cycles > 8:
+        program += wait(4 * (half_cycles + 4))
+    program += jump(transaction)
     return program
