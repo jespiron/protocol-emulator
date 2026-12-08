@@ -24,7 +24,7 @@ def uart(bit_cycles, *, tuned=False):
         action_delay(bit_cycles - 3),
         action_count_djnz(4),
         action_gpio(pin=0, out=1),
-        action_delay(bit_cycles - 2),
+        action_delay(bit_cycles - (4 if tuned else 2)),
         action_word(8, 0),
     ]
     # SAMPLE/NEXT polls for a low start. Reception is independent of TX.
@@ -36,7 +36,7 @@ def uart(bit_cycles, *, tuned=False):
         action_shift(pin=1, shift_in=True, stream=True),
         action_delay(bit_cycles - 3),
         action_count_djnz(4),
-        action_delay(bit_cycles - 2),
+        action_delay(max(0, bit_cycles // 2 - 4) if tuned else bit_cycles - 2),
         action_word(8, 0),
     ]
     program = [gpio_write(0, 1), gpio_oe(0, 1), gpio_oe(1, 0)]
@@ -55,10 +55,10 @@ def spi(half_cycles, transaction_bytes=256, *, tuned=False):
         action_count_load(8),
         action_shift(pin=2, msb_first=True, stream=True) |
             action_parallel_gpio(1, out=0, oe=1),
-        action_delay(half_cycles),
+        action_delay(max(0, half_cycles - 4) if tuned else half_cycles),
         action_shift(pin=3, shift_in=True, msb_first=True) |
             action_parallel_gpio(1, out=1, oe=1),
-        action_delay(half_cycles),
+        action_delay(max(0, half_cycles - 2) if tuned else half_cycles),
         action_parallel_gpio(1, out=0, oe=1),
         action_count_djnz(1),
         action_push_rx(),
