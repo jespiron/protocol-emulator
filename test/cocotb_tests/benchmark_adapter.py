@@ -6,6 +6,16 @@ from cocotb_tests.test_chip import ChipPort, CTL
 from cocotb_tests.test_mesh_compiled import call
 
 
+class BenchmarkPort(ChipPort):
+    rx_callback = None
+
+    async def mem(self, addr, data=None):
+        value = await super().mem(addr, data)
+        if data is None and 1024 <= addr < 1280 and self.rx_callback is not None:
+            self.rx_callback(value)
+        return value
+
+
 class Adapter:
     name = "spatial"
 
@@ -18,7 +28,7 @@ class Adapter:
         if self.interface.get("contract") != "mesh_3x5_edgeio_d":
             raise ValueError("benchmark image does not target the current spatial chip")
         vector = int("".join(reversed(Path(str(stem) + ".hex").read_text().split())), 16)
-        self.port = ChipPort(dut, vector, self.interface)
+        self.port = BenchmarkPort(dut, vector, self.interface)
         self.bus = self.port.bus([])
         self.spec, self.dut, self.tuned = spec, dut, tuned
         pins = self.plan["pins"]
@@ -133,6 +143,7 @@ class Adapter:
                     sent += 1
 
     async def spi_service(self, context, accounting):
+        self.port.rx_callback = lambda value: accounting.deliver("spi_rx", value, context.cycle)
         offset = 0
         n = self.spec.transaction_bytes
         while True:
@@ -142,8 +153,6 @@ class Adapter:
                                      self.spec.byte_cycles * (n + 1), 20)
                 if len(replies) != n:
                     raise ValueError("SPI function returned the wrong payload length")
-                for value in replies:
-                    accounting.deliver("spi_rx", value, context.cycle)
                 offset += n
                 await self.restart_writer()
             else:
