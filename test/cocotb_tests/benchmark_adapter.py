@@ -45,6 +45,16 @@ class Adapter:
     async def setup(self, tuned=False):
         await self.port.start()
         await self.port.open_writer(1024, 256)
+        if tuned and self.spec.workload == "uart":
+            await self.port._pair(0x02, 0)
+            await self.port._pair(0x04, 1)
+
+    async def restart_writer(self):
+        if self.tuned:
+            # Base and capacity retain their values. Only restart is needed.
+            await self.port.write(CTL + 0x0C, 0)
+        else:
+            await self.port.open_writer(1024, 256)
 
     async def start(self):
         await self.port.run()
@@ -89,13 +99,16 @@ class Adapter:
                 consumed += 1
                 rx_count += 1
             if rx_count == capacity:
-                await self.port.open_writer(1024, capacity)
+                await self.restart_writer()
                 rx_count = 0
             if sent < self.spec.released("uart_tx", context.cycle) and await self.port.reader_finished():
                 # Baseline sends one-byte regions. Batching is a later,
                 # separately measured host/configuration optimization.
                 await self.port.mem(0, values[sent])
-                await self.port.send(0, 1)
+                if self.tuned:
+                    await self.port.write(CTL + 0x06, 0)
+                else:
+                    await self.port.send(0, 1)
                 sent += 1
 
     async def uart_direct_service(self, context, accounting):
@@ -132,7 +145,7 @@ class Adapter:
                 for value in replies:
                     accounting.deliver("spi_rx", value, context.cycle)
                 offset += n
-                await self.port.open_writer(1024, 256)
+                await self.restart_writer()
             else:
                 # Poll via the existing host interface, not an internal signal.
                 await self.port.reader_finished()
